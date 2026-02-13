@@ -186,7 +186,7 @@ export const CompanyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
     }, [companyId]);
 
-    const value: CompanyContextValue = {
+    const value = useMemo<CompanyContextValue>(() => ({
         companies,
         activeCompanyId,
         activeCompany,
@@ -196,7 +196,17 @@ export const CompanyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         deleteCompany,
         switchCompany,
         refreshCompanies
-    };
+    }), [
+        companies,
+        activeCompanyId,
+        activeCompany,
+        isLoading,
+        addCompany,
+        updateCompany,
+        deleteCompany,
+        switchCompany,
+        refreshCompanies
+    ]);
 
     return (
         <CompanyContext.Provider value={value}>

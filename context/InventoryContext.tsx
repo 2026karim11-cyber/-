@@ -86,7 +86,7 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 return {
                     ...p,
                     id: p.id,
-                    name: p.name,
+                    name: p.name || p.name_ar || p.name_en || 'بدون اسم',
                     itemNumber: p.item_number || p.sku || '',
                     sku: p.sku || '',
                     category: catName,
@@ -151,8 +151,12 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 const catName = categories.find(c => c.id === newProduct.category_id)?.name || 'غير مصنف';
 
                 // Construct the UI-compatible product object
+                // Ensure we handle the name correctly from the returned object
+                const productName = newProduct.name || newProduct.name_ar || (newProduct as any).name_en || 'بدون اسم';
+
                 const uiProduct = {
                     ...newProduct,
+                    name: productName,
                     category: catName,
                     quantity: 0,
                     minQuantity: newProduct.min_quantity || 0,
@@ -166,14 +170,14 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 setInventory(prev => [...prev, {
                     ...uiProduct,
                     id: newProduct.id,
-                    name: newProduct.name,
+                    name: productName,
                     itemNumber: (newProduct as any).item_number || newProduct.sku || '',
                     sku: newProduct.sku || '',
                     specifications: (newProduct as any).specifications || newProduct.description || '',
                     manufacturer: (newProduct as any).manufacturer || '',
                     location: '',
                     size: (newProduct as any).size || '',
-                    images: (newProduct as any).images || [],
+                    images: (newProduct as any).images || [newProduct.image_url].filter(Boolean),
                     color: '',
                     date: newProduct.created_at || new Date().toISOString()
                 }]);
@@ -302,10 +306,10 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }, [companyId, showNotification]);
 
     // Stub methods for legacy support
-    const updateInventoryItem = () => { };
-    const deleteInventoryItem = () => { };
+    const updateInventoryItem = useCallback(() => { }, []);
+    const deleteInventoryItem = useCallback(() => { }, []);
 
-    const value: InventoryContextValue = {
+    const value = React.useMemo<InventoryContextValue>(() => ({
         inventory,
         products,
         loadProducts,
@@ -327,7 +331,29 @@ export const InventoryProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         addCategory,
         loading,
         refreshData
-    };
+    }), [
+        inventory,
+        products,
+        loadProducts,
+        addProduct,
+        updateProduct,
+        deleteProduct,
+        addInventoryItem, // Legacy
+        updateInventoryItem, // Legacy
+        deleteInventoryItem, // Legacy
+        warehouses,
+        addWarehouse,
+        updateWarehouse,
+        deleteWarehouse,
+        transfers,
+        addTransfer,
+        audits,
+        addAudit,
+        categories,
+        addCategory,
+        loading,
+        refreshData
+    ]);
 
     return <InventoryContext.Provider value={value}>{children}</InventoryContext.Provider>;
 };

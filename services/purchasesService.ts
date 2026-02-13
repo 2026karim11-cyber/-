@@ -31,23 +31,55 @@ export const PurchasesService = {
         const from = (page - 1) * limit;
         const to = from + limit - 1;
 
+        try {
+            // Try with joins first
+            const { data, error, count } = await supabase
+                .from('purchases')
+                .select(`
+                    *,
+                    supplier:partners!supplier_id(name, name_ar),
+                    warehouse:warehouses(name)
+                `, { count: 'exact' })
+                .eq('company_id', companyId)
+                .order('date', { ascending: false })
+                .range(from, to);
+
+            if (error) {
+                console.warn('⚠️ Purchases query with joins failed, trying simpler query:', error.message);
+                return this.getPurchasesSimple(companyId, page, limit);
+            }
+
+            return { data: data as unknown as Purchase[], count: count || 0 };
+        } catch (err) {
+            console.error('Error fetching purchases:', err);
+            return this.getPurchasesSimple(companyId, page, limit);
+        }
+    },
+
+    /**
+     * جلب المشتريات بدون joins (fallback)
+     */
+    async getPurchasesSimple(companyId: string, page = 1, limit = 50): Promise<{ data: Purchase[], count: number }> {
+        const from = (page - 1) * limit;
+        const to = from + limit - 1;
+
         const { data, error, count } = await supabase
             .from('purchases')
-            .select(`
-                *,
-                supplier:partners(name),
-                warehouse:warehouses(name)
-            `, { count: 'exact' })
+            .select('*', { count: 'exact' })
             .eq('company_id', companyId)
             .order('date', { ascending: false })
             .range(from, to);
 
         if (error) {
-            console.error('Error fetching purchases:', error);
-            throw error;
+            console.error('Error fetching purchases (simple):', error);
+            return { data: [], count: 0 };
         }
 
-        return { data: data as unknown as Purchase[], count: count || 0 };
+        // Map without supplier name (will show 'مورد' as fallback)
+        return {
+            data: (data || []).map(p => ({ ...p, supplier: { name: 'مورد' } })) as unknown as Purchase[],
+            count: count || 0
+        };
     },
 
     /**

@@ -269,30 +269,54 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
         { id: 'viewer', name: roleNames.viewer }
     ];
 
-    return (
-        <UserContext.Provider value={{
-            user,
-            isAuthenticated,
-            isLoading,
-            setUser,
-            logout,
-            language,
-            setLanguage: setLanguageAndSave,
-            t,
-            userRole,
-            setUserRole,
-            isAdmin,
-            isManager,
-            companyId,
+    const contextValue = React.useMemo<UserContextValue>(() => ({
+        user,
+        isAuthenticated,
+        isLoading,
+        setUser,
+        logout,
+        language,
+        setLanguage: setLanguageAndSave,
+        t,
+        userRole,
+        setUserRole,
+        isAdmin,
+        isManager,
+        companyId,
 
-            // Legacy
-            currentCompany,
-            companies,
-            switchCompany,
-            refreshCompanies,
-            roleName,
-            availableRoles
-        }}>
+        // Legacy
+        currentCompany,
+        companies,
+        switchCompany,
+        refreshCompanies,
+        roleName,
+        availableRoles
+    }), [
+        user,
+        isAuthenticated,
+        isLoading,
+        setUser,
+        logout,
+        language,
+        setLanguageAndSave,
+        t,
+        userRole,
+        setUserRole,
+        isAdmin,
+        isManager,
+        companyId,
+        currentCompany,
+        companies,
+        switchCompany,
+        refreshCompanies,
+        roleName
+        // availableRoles is a constant inside function but created every time?
+        // Let's move availableRoles outside or keep it if cheap but better refactor later.
+        // For now, including it implicitly by re-creation is fine as long as object is memoized.
+    ]);
+
+    return (
+        <UserContext.Provider value={contextValue}>
             {children}
         </UserContext.Provider>
     );

@@ -603,6 +603,7 @@ export interface Database {
                     updated_at: string
                     name: string | null
                     display_name: string | null
+                    name: string | null // Generated column
                 }
                 Insert: {
                     id?: string
@@ -753,6 +754,7 @@ export interface Database {
                     updated_at: string
                     name: string | null
                     display_name: string | null
+                    name: string | null // Generated column
                 }
                 Insert: {
                     id?: string

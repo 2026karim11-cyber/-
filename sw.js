@@ -1,102 +1,68 @@
-/**
- * Service Worker - Alzhra Finance
- * استراتيجية: Network First مع Cache Fallback
- */
 
-const CACHE_NAME = 'alzhra-finance-v2';
-const CACHE_VERSION = 2;
+import { get, set, del, clear } from 'idb-keyval';
 
-// الملفات الأساسية للتخزين المؤقت
-const STATIC_ASSETS = [
+const CACHE_NAME = 'alz-erp-v4.1';
+const APP_SHELL_URLS = [
   '/',
-  '/index.html',
-  '/manifest.json'
+  '/index.html'
 ];
+const SYNC_TAG = 'offline-sync';
 
-// تثبيت Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Caching static assets');
-        return cache.addAll(STATIC_ASSETS);
-      })
-      .then(() => {
-        // تفعيل فوري بدون انتظار
-        return self.skipWaiting();
-      })
+      .then((cache) => cache.addAll(APP_SHELL_URLS))
+      .then(() => self.skipWaiting())
   );
 });
 
-// تفعيل Service Worker وحذف الـ Cache القديم
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames
-            .filter((name) => name !== CACHE_NAME)
-            .map((name) => {
-              console.log('[SW] Deleting old cache:', name);
-              return caches.delete(name);
-            })
-        );
-      })
-      .then(() => {
-        // السيطرة على جميع الصفحات المفتوحة فوراً
-        return self.clients.claim();
-      })
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.filter(name => name !== CACHE_NAME)
+                 .map(name => caches.delete(name))
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
-// استراتيجية Network First
 self.addEventListener('fetch', (event) => {
-  // تجاهل طلبات غير GET
-  if (event.request.method !== 'GET') {
+  const { request } = event;
+
+  // Bypass Service Worker for Supabase API requests to allow direct browser handling
+  // This avoids "Failed to fetch" errors caused by SW interception of opaque responses or CORS issues
+  if (request.url.includes('supabase.co')) {
+    return;
+  }
+  
+  // Navigation: Network First -> Cache Fallback
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(() => caches.match('/'))
+    );
     return;
   }
 
-  // تجاهل طلبات API والـ Extensions
-  const url = new URL(event.request.url);
-  if (url.pathname.startsWith('/api') ||
-    url.protocol === 'chrome-extension:' ||
-    url.hostname !== self.location.hostname) {
-    return;
-  }
-
+  // Assets: Stale While Revalidate
   event.respondWith(
-    // محاولة الشبكة أولاً
-    fetch(event.request)
-      .then((response) => {
-        // تخزين نسخة من الاستجابة في الـ Cache
-        if (response.ok) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+    caches.match(request).then((cachedResponse) => {
+      const fetchPromise = fetch(request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, networkResponse.clone());
+            });
         }
-        return response;
-      })
-      .catch(() => {
-        // الرجوع للـ Cache عند فشل الشبكة
-        return caches.match(event.request)
-          .then((cachedResponse) => {
-            if (cachedResponse) {
-              return cachedResponse;
-            }
-            // صفحة الـ Offline الافتراضية
-            if (event.request.mode === 'navigate') {
-              return caches.match('/index.html');
-            }
-            return new Response('Offline', { status: 503 });
-          });
-      })
+        return networkResponse;
+      }).catch(() => null); 
+      return cachedResponse || fetchPromise;
+    })
   );
 });
 
-// الاستماع لرسائل التحديث
-self.addEventListener('message', (event) => {
-  if (event.data === 'skipWaiting') {
-    self.skipWaiting();
+// Sync Logic remains same
+self.addEventListener('sync', (event) => {
+  if (event.tag === SYNC_TAG) {
+    // Background sync logic placeholder
   }
 });

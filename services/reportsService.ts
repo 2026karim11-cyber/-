@@ -98,13 +98,13 @@ export const reportsService = {
         try {
             const { data, error } = await supabase
                 .from('view_customer_balances')
-                .select('customer_id, customer_name, company_id, current_balance, last_transaction_date')
+                .select('*')
                 .eq('company_id', companyId)
                 .order('current_balance', { ascending: false });
 
             // Map to generic PartnerBalance
             if (error) throw error;
-            return (data || []).map((item: any) => ({
+            return (data || []).map(item => ({
                 partner_id: item.customer_id,
                 partner_name: item.customer_name,
                 company_id: item.company_id,
@@ -124,12 +124,12 @@ export const reportsService = {
         try {
             const { data, error } = await supabase
                 .from('view_supplier_balances')
-                .select('supplier_id, supplier_name, company_id, current_balance, last_transaction_date')
+                .select('*')
                 .eq('company_id', companyId)
                 .order('current_balance', { ascending: false });
 
             if (error) throw error;
-            return (data || []).map((item: any) => ({
+            return (data || []).map(item => ({
                 partner_id: item.supplier_id,
                 partner_name: item.supplier_name,
                 company_id: item.company_id,

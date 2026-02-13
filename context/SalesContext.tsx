@@ -1,21 +1,22 @@
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { Sale, Customer } from '../types'; // Keep types/index imports for now, but internally map to new types if needed
+import { Sale, Customer, SaleUI, toSaleUI } from '../types'; // Keep types/index imports for now, but internally map to new types if needed
 import { logger } from '../lib/logger';
 import { useApp } from './AppContext';
 import { useUser } from './app/UserContext';
 import { SalesService, SaleInsert } from '../services/salesService';
 import { customersService } from '../services/customersService';
 import { returnsService } from '../services/returnsService';
+import { AutoJournalService } from '../services/autoJournalService';
 
 // Intefaces from supabase-types might be different from '../types'. 
 // We should eventually migrate all types. For now, we assume compatibility or map them.
 import type { Sale as SupabaseSale, Customer as SupabaseCustomer, Return as SupabaseReturn } from '../types/supabase-types';
 
 interface SalesContextValue {
-    sales: Sale[];
-    addSale: (sale: Sale) => Promise<void>;
-    updateSale: (sale: Sale) => Promise<void>;
+    sales: SaleUI[];
+    addSale: (sale: SaleUI) => Promise<void>;
+    updateSale: (sale: SaleUI) => Promise<void>;
     deleteSale: (id: string) => Promise<void>;
     customers: Customer[];
     addCustomer: (customer: Customer) => Promise<void>;
@@ -40,7 +41,7 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const { showNotification } = useApp();
     const { user, companyId } = useUser();
 
-    const [sales, setSales] = useState<Sale[]>([]);
+    const [sales, setSales] = useState<SaleUI[]>([]);
     const [customers, setCustomers] = useState<Customer[]>([]);
     const [salesReturns, setSalesReturns] = useState<any[]>([]);
 
@@ -50,36 +51,70 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const [loading, setLoading] = useState(false);
 
     // Helper to map DB types to UI types
-    const mapToUISale = (s: any): Sale => {
+    const mapToUISale = (s: any): SaleUI => {
         return {
             id: s.id,
-            companyId: s.company_id,
+            company_id: s.company_id, // Keep original DB prop
+            companyId: s.company_id, // Alias
+
+            invoice_number: s.invoice_number,
             invoiceNumber: s.invoice_number,
+
             date: s.date,
+
             // Map other fields
             customerId: s.customer_id,
+            customer_id: s.customer_id,
             customerName: s.customer?.name || 'Unknown',
+            customer: s.customer,
+
             warehouseId: s.warehouse_id,
+            warehouse_id: s.warehouse_id,
+
             subTotal: s.subtotal || 0,
+            subtotal: s.subtotal,
+
             taxTotal: s.tax_total || 0,
+            tax_total: s.tax_total,
+
             discountTotal: s.discount_total || 0,
+            discount_total: s.discount_total,
+
             grandTotal: s.grand_total || 0,
+            grand_total: s.grand_total,
+
             paidAmount: s.paid_amount || 0,
+            paid_amount: s.paid_amount,
+
             remainingAmount: (s.grand_total || 0) - (s.paid_amount || 0),
+            remaining_amount: (s.grand_total || 0) - (s.paid_amount || 0), // Not always in DB row
+
             paymentMethod: s.payment_method,
+            payment_method: s.payment_method,
+
             status: s.status,
             notes: s.notes,
+
             currencyCode: s.currency_code,
+            currency_code: s.currency_code,
+
             exchangeRate: s.exchange_rate,
+            exchange_rate: s.exchange_rate,
+
             saleCurrency: s.currency_code, // Alias
             items: (s.items || []).map((item: any) => ({
                 id: item.id,
+                sale_id: item.sale_id,
                 saleId: item.sale_id,
                 productId: item.product_id,
+                product_id: item.product_id,
                 productName: item.product_name,
+                product_name: item.product_name,
                 quantity: item.quantity,
                 unitPrice: item.unit_price, // map cost_price? No, unit_price
+                unit_price: item.unit_price,
                 taxRate: item.tax_rate,
+                tax_rate: item.tax_rate,
                 total: item.total
             }))
         };
@@ -125,7 +160,7 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
     }, [companyId, refreshData]);
 
-    const addSale = useCallback(async (s: Sale) => {
+    const addSale = useCallback(async (s: SaleUI) => {
         if (!companyId || !user?.id) return;
 
         try {
@@ -134,40 +169,31 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 company_id: companyId,
                 invoice_number: s.invoiceNumber || await SalesService.generateInvoiceNumber(companyId),
                 date: s.date,
-                customer_id: s.customerId || null,
-                warehouse_id: s.warehouseId || null,
+                // ... same implementation ...
+                customer_id: s.customerId || s.customer_id || null, // handle both
+                warehouse_id: s.warehouseId || s.warehouse_id || null,
                 subtotal: s.subTotal,
                 tax_total: s.taxTotal,
-                discount_total: s.discountTotal || 0, // Maps to discountTotal
+                discount_total: s.discountTotal || 0,
                 grand_total: s.grandTotal,
                 paid_amount: s.paidAmount || 0,
-                // remaining_amount is Generated
-                payment_method: s.paymentMethod,
-                status: s.status,
-                notes: s.notes,
-                currency_code: s.saleCurrency || 'SAR',
+                payment_method: s.paymentMethod || 'cash',
+                status: s.status || 'draft',
+                notes: s.notes || null,
+                currency_code: s.saleCurrency || s.currencyCode || 'SAR',
                 exchange_rate: s.exchangeRate || 1,
             };
 
             const itemsInsert = (s.items || []).map(item => ({
-                product_id: item.productId || null,
-                product_name: item.productName || 'Item',
+                product_id: item.productId || item.product_id || null,
+                product_name: item.productName || item.product_name || 'Item',
                 quantity: item.quantity,
-                unit_price: item.unitPrice,
-                tax_rate: item.taxRate || 15,
-                // tax_amount and total are GENERATED in DB, but we pass them if schema allows or just minimal.
-                // Schema has GENERATED ALWAYS, so we MUST NOT insert them if we use strict types, 
-                // OR Supabase ignores them. But Generated Always throws error if inserted.
-                // My `SaleItemInsert` definition from `supabase-database.ts` excludes generated columns usually?
-                // Actually `supabase-database.ts` Insert type usually makes them optional or missing.
-                // I need to check `SaleItemInsert` definition.
-                // Wait, if columns are GENERATED ALWAYS, insertion normally fails if value provided.
-                // I should NOT include 'total' or 'tax_amount' in the insert payload.
-                // But my `SaleItemInsert` type in `salesService` (derived from DB types) might still have them as optional?
-                // I'll be safe and EXCLUDE them from the object I send.
+                unit_price: item.unitPrice || item.unit_price,
+                tax_rate: item.taxRate || item.tax_rate || 15,
             }));
 
-            // Exclude generated fields explicitly to avoid DB errors
+            // ... implementation continues ...
+
             const safeItems = itemsInsert.map(({ ...rest }) => rest);
 
             const created = await SalesService.createSale(
@@ -177,6 +203,28 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             );
 
             if (created) {
+                // 🔗 إنشاء القيد المحاسبي تلقائياً
+                try {
+                    const journalSuccess = await AutoJournalService.createSaleEntry(
+                        {
+                            id: created.id,
+                            invoice_number: created.invoice_number,
+                            date: created.date,
+                            grand_total: created.grand_total || 0,
+                            payment_method: created.payment_method || undefined
+                        },
+                        companyId,
+                        user.id
+                    );
+                    if (journalSuccess) {
+                        console.log('✅ Journal entry created for sale:', created.invoice_number);
+                    } else {
+                        console.warn('⚠️ Failed to create journal entry for sale:', created.invoice_number);
+                    }
+                } catch (journalError) {
+                    console.error('❌ Error creating journal entry:', journalError);
+                }
+
                 setSales(prev => [mapToUISale(created), ...prev]);
                 showNotification(`تم إضافة الفاتورة رقم ${created.invoice_number}`);
             }
@@ -292,7 +340,7 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setSalesReturns(prev => prev.filter(r => r.id !== id));
     }, []);
 
-    const value: SalesContextValue = {
+    const value = React.useMemo<SalesContextValue>(() => ({
         sales,
         addSale,
         updateSale,
@@ -309,7 +357,24 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         deleteSaleReturn,
         loading,
         refreshData
-    };
+    }), [
+        sales,
+        addSale,
+        updateSale,
+        deleteSale,
+        customers,
+        addCustomer,
+        updateCustomer,
+        deleteCustomer,
+        customerCategories,
+        addCustomerCategory,
+        salesReturns,
+        addSaleReturn,
+        updateSaleReturn,
+        deleteSaleReturn,
+        loading,
+        refreshData
+    ]);
 
     return <SalesContext.Provider value={value}>{children}</SalesContext.Provider>;
 };

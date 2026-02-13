@@ -5,7 +5,7 @@
  * تم استخراج هذه الخدمة من SettingsContext.tsx لفصل منطق API عن State Management
  */
 
-import { supabase } from '../lib/supabaseClient';
+import { supabase } from '../lib/supabase';
 import { BranchService } from './branchService';
 import { CurrencyService } from './currencyService';
 import { fiscalYearsService } from './fiscalYearsService';

@@ -21,17 +21,6 @@ const Customers: React.FC = () => {
   const { showNotification } = useApp();
   const { customers, customerCategories, addCustomer, updateCustomer, deleteCustomer, addCustomerCategory, loading } = useSales();
 
-  // Loading Guard
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
-  const handleDelete = (id: string) => {
-    if (window.confirm('هل أنت متأكد من حذف هذا العميل؟ لا يمكن التراجع عن هذا الإجراء.')) {
-      deleteCustomer(id);
-      showNotification('تم حذف العميل بنجاح', 'info');
-    }
-  };
   const { transactions } = useFinance();
 
   const [activeTab, setActiveTab] = useState<'all' | 'statements' | 'loyalty'>('all');
@@ -60,6 +49,11 @@ const Customers: React.FC = () => {
       (c.phone || '').includes(q)
     );
   }, [customers, searchQuery]);
+
+  // Loading Guard
+  if (loading) {
+    return <LoadingScreen />;
+  }
 
   const handleEdit = (customer: Customer) => {
     setEditingCustomer(customer);

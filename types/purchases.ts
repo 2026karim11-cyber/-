@@ -86,18 +86,34 @@ export interface Purchase {
 }
 
 /**
+ * عنصر فاتورة شراء (UI)
+ */
+export interface PurchaseItemUI extends PurchaseItem {
+    purchaseId?: string;
+    productId?: string | null;
+    productName?: string;
+    productSku?: string | null;
+    unitId?: string | null;
+    costPrice?: number;
+    taxRate?: number;
+    taxAmount?: number;
+}
+
+/**
  * Helper type for UI (camelCase aliases)
  * استخدم هذا النوع في الحالات التي تحتاج camelCase
  */
 export interface PurchaseUI extends Purchase {
     // camelCase aliases for UI convenience
     billNumber?: string;
+    invoiceNumber?: string; // Alias for shared components
     issueDate?: string;
     dueDate?: string | null;
     supplierId?: string | null;
     warehouseId?: string | null;
     currencyCode?: string | null;
     exchangeRate?: number | null;
+    subTotal?: number | null; // Added
     taxTotal?: number | null;
     discountTotal?: number | null;
     shippingCost?: number | null;
@@ -112,6 +128,12 @@ export interface PurchaseUI extends Purchase {
     updatedAt?: string;
     supplierName?: string;
     warehouseName?: string;
+
+    // UI Aliases
+    companyId?: string;
+
+    // Override items
+    items?: PurchaseItemUI[];
 }
 
 /**

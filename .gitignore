@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment
+.env
+.env.development
+.env.production
+.env.local
+
+# Supabase
+.supabase/storage
+.supabase/functions
+
+# Temporary
+tmp/
+coverage/
+.temp/
+.cache/

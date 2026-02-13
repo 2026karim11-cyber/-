@@ -25,22 +25,20 @@ export const useCurrencySettings = ({
     const exchangeRates = settings.currency.exchangeRates;
 
     const addCurrency = useCallback(async (currency: Omit<Currency, 'createdAt'>) => {
-        try {
-            const newCurrency: Currency = {
-                ...currency,
-                createdAt: new Date().toISOString()
-            };
-            setSettings(prev => ({
-                ...prev,
-                currency: {
-                    ...prev.currency,
-                    currencies: [...prev.currency.currencies, newCurrency]
-                }
-            }));
-            logger.info('Currency added locally', { code: currency.code });
-        } catch (error) {
-            throw error;
-        }
+        const newCurrency: Currency = {
+            ...currency,
+            createdAt: new Date().toISOString()
+        };
+
+        setSettings(prev => ({
+            ...prev,
+            currency: {
+                ...prev.currency,
+                currencies: [...prev.currency.currencies, newCurrency]
+            }
+        }));
+
+        logger.info('Currency added locally', { code: currency.code });
     }, [setSettings]);
 
     const updateCurrency = useCallback(async (currency: Currency) => {

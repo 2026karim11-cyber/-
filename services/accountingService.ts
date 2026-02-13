@@ -29,7 +29,7 @@ export const AccountingService = {
     // ========================================
 
     async getAccounts(companyId: string): Promise<Account[]> {
-        const { data, error } = await (supabase as any)
+        const { data, error } = await supabase
             .from('accounts')
             .select(`
                 *,
@@ -40,20 +40,23 @@ export const AccountingService = {
             .order('code');
 
         if (!error && data) {
-            cachedAccounts = data;
-            return data;
+            // Supabase types might be deep, we force cast to Account[] if structure matches
+            // or better, rely on inference. However, joined data needs careful typing.
+            // For now, cleaner to just return data as Account[] if it matches shape.
+            cachedAccounts = data as unknown as Account[];
+            return data as unknown as Account[];
         }
         return [];
     },
 
     async getPostableAccounts(companyId: string): Promise<Account[]> {
-        const { data } = await (supabase as any)
+        const { data } = await supabase
             .from('accounts')
             .select('*')
             .eq('company_id', companyId)
             .eq('allow_transactions', true)
             .eq('is_active', true);
-        return data || [];
+        return (data || []) as unknown as Account[];
     },
 
     // ========================================
@@ -64,7 +67,7 @@ export const AccountingService = {
         companyId: string,
         options?: { status?: string; limit?: number }
     ): Promise<JournalEntry[]> {
-        let query = (supabase as any)
+        let query = supabase
             .from('journal_entries')
             .select('*')
             .eq('company_id', companyId)
@@ -74,11 +77,11 @@ export const AccountingService = {
         if (options?.limit) query = query.limit(options.limit);
 
         const { data } = await query;
-        return data || [];
+        return (data || []) as unknown as JournalEntry[];
     },
 
     async getJournalEntryWithLines(entryId: string): Promise<JournalEntryWithLines | null> {
-        const { data: entry } = await (supabase as any)
+        const { data: entry } = await supabase
             .from('journal_entries')
             .select('*')
             .eq('id', entryId)
@@ -86,7 +89,7 @@ export const AccountingService = {
 
         if (!entry) return null;
 
-        const { data: lines } = await (supabase as any)
+        const { data: lines } = await supabase
             .from('journal_entry_lines')
             .select(`
                 *,
@@ -95,7 +98,7 @@ export const AccountingService = {
             .eq('journal_entry_id', entryId)
             .order('line_number');
 
-        return { ...entry, lines: lines || [] };
+        return { ...(entry as JournalEntry), lines: (lines || []) as unknown as JournalEntryLine[] };
     },
 
     async createJournalEntry(
@@ -127,7 +130,7 @@ export const AccountingService = {
             created_at: new Date().toISOString()
         };
 
-        const { data: entry, error: entryError } = await (supabase as any)
+        const { data: entry, error: entryError } = await supabase
             .from('journal_entries')
             .insert(entryPayload)
             .select()
@@ -147,14 +150,14 @@ export const AccountingService = {
             exchange_rate: 1
         }));
 
-        const { data: lines, error: linesError } = await (supabase as any)
+        const { data: lines, error: linesError } = await supabase
             .from('journal_entry_lines')
             .insert(linesPayload)
             .select();
 
         if (linesError) throw linesError;
 
-        return { ...entry, lines: lines as JournalEntryLine[] };
+        return { ...(entry as JournalEntry), lines: lines as unknown as JournalEntryLine[] };
     },
 
     // ========================================
@@ -162,7 +165,7 @@ export const AccountingService = {
     // ========================================
 
     async getAccountBalance(accountId: string): Promise<number> {
-        const { data } = await (supabase as any)
+        const { data } = await supabase
             .from('accounts')
             .select('current_balance')
             .eq('id', accountId)

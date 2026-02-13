@@ -5,10 +5,10 @@
  * ✅ REFACTORED: Uses inline domain logic
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useApp } from '../../context/AppContext';
 import { useOrganization } from '../../context/OrganizationContext';
-import { AccountingService } from '../../services/accountingService';
+import { reportsService } from '../../services/reportsService';
 // Removed invalid import from src/domain
 import Button from '../UI/Button';
 import { Printer, FileDown } from 'lucide-react';
@@ -60,20 +60,16 @@ const IncomeStatement: React.FC = () => {
     const [reportData, setReportData] = useState<IncomeStatementResult | null>(null);
     const [period, setPeriod] = useState('year'); // month, quarter, year
 
-    useEffect(() => {
-        loadReport();
-    }, [company, period]);
-
-    const loadReport = async () => {
+    const loadReport = useCallback(async () => {
         if (!company) return;
         setLoading(true);
 
         try {
             // جلب البيانات من الخدمة
-            const result = await AccountingService.getTrialBalance(company.id);
+            const result = await reportsService.getTrialBalance(company.id);
 
             // ✅ تحويل البيانات من قاعدة البيانات (TrialBalanceRow) إلى نموذج النطاق (TrialBalanceItem)
-            const mappedData: any[] = result.map(row => ({
+            const mappedData: any[] = result.map((row: any) => ({
                 account: {
                     id: row.account_id || row.code,
                     code: row.code,
@@ -93,7 +89,11 @@ const IncomeStatement: React.FC = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [company]);
+
+    useEffect(() => {
+        loadReport();
+    }, [loadReport, period]);
 
     if (loading) return <div className="p-10 text-center">جاري تحميل القائمة...</div>;
     if (!reportData) return <div className="p-10 text-center">لا توجد بيانات</div>;

@@ -3,109 +3,80 @@
 
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Alzhra Finance | نظام الزهراء المالي</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Al-Zahra Smart ERP System for Auto Parts Management" />
+  <title>Al-Zahra Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Cairo:wght@200..1000&family=Tajawal:wght@200;300;400;500;700;800;900&display=swap"
+    rel="stylesheet">
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            primary: {
-              DEFAULT: 'var(--primary-color)',
-              500: 'var(--primary-color)',
-              600: 'var(--primary-color)',
-            },
-          },
-          borderRadius: {
-            'custom': 'var(--card-radius)',
-          }
-        }
-      }
+    // Theme initialization to prevent flicker
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
   </script>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
   <style>
-    :root {
-      --primary-color: #2563eb;
-      --font-family: 'Cairo';
-      --base-font-size: 14px;
-      --card-radius: 4px;
-      /* مظهر مربع احترافي */
-    }
-
-    html,
     body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-    }
-
-    body {
-      font-family: var(--font-family), sans-serif;
-      font-size: var(--base-font-size);
-      background-color: #f8fafc;
-      /* خلفية نهارية ناعمة */
-      color: #1e293b;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      background-color: #f3f4f6;
     }
 
     .dark body {
-      background-color: #020617;
-      color: #f1f5f9;
+      background-color: #0f172a;
     }
 
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
 
-    .custom-scrollbar::-webkit-scrollbar-thumb {
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
       background: #cbd5e1;
-      border-radius: 0px;
+      border-radius: 3px;
     }
 
-    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    .dark ::-webkit-scrollbar-thumb {
       background: #334155;
     }
 
-    /* نظام الظلال المخصص */
-    .card-shadow {
-      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
 
-    /* إزالة الانحناءات الزائدة */
-    * {
-      border-radius: var(--card-radius) !important;
-    }
+      body,
+      .print-area,
+      .print-area * {
+        background-color: white !important;
+        color: black !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
 
-    .rounded-full {
-      border-radius: 9999px !important;
-    }
-  </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
-        "react-router-dom": "https://esm.sh/react-router-dom@^7.12.0",
-        "react/": "https://esm.sh/react@^19.2.3/",
-        "react": "https://esm.sh/react@^19.2.3",
-        "recharts": "https://esm.sh/recharts@^3.6.0",
-        "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-        "@google/genai": "https://esm.sh/@google/genai@^1.35.0"
+      .print-area {
+        padding: 0;
+        margin: 0;
       }
     }
-    </script>
-  <link rel="stylesheet" href="/index.css">
+  </style>
+  <link rel="stylesheet" href="/src/index.css">
 </head>
 
-<body>
+<body class="font-sans antialiased">
   <div id="root"></div>
-  <script type="module" src="/index.tsx"></script>
+  <script type="module" src="/src/index.tsx"></script>
 </body>
 
 </html>

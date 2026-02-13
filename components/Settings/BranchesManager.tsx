@@ -36,7 +36,6 @@ const BranchesManager: React.FC = () => {
         }
 
         try {
-            // @ts-ignore - id and dates managed by DB
             await addBranch(newBranch as any);
             setNewBranch({ name: '', address: '', phone: '', is_active: true });
             setShowAddModal(false);

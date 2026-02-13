@@ -43,6 +43,7 @@ export interface UserProfile extends ProfileRow {
     company_id: string;
     is_active: boolean;
     name?: string; // For backward compatibility
+    phone?: string;
 }
 
 // مستخدم الشركة - CompanyUser

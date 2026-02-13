@@ -1,21 +1,58 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Card from '../UI/Card';
 import Button from '../UI/Button';
 import AddAccountModal from './AddAccountModal';
 import {
     FolderTree, ChevronLeft, ChevronDown, Plus, Edit2, Trash2,
-    Wallet, Scale, Crown, TrendingUp, TrendingDown
+    Wallet, Scale, Crown, TrendingUp, TrendingDown, Loader2
 } from 'lucide-react';
-import { Account, AccountType, AccountTypeLabels, AccountTypeColors, DEFAULT_ACCOUNTS } from '../../types/accounts';
+import { AccountUI, AccountTypeCode, AccountTypeLabels, AccountTypeColors } from '../../types/accounts';
+import { useAccountingSafe } from '../../context/AccountingContext';
 
-// إنشاء الحسابات الافتراضية مع IDs
-const createDefaultAccounts = (): Account[] => {
-    return DEFAULT_ACCOUNTS.map((acc, index) => ({
-        ...acc,
-        id: acc.code,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-    }));
+// Local Account type with mandatory 'type' for UI safety
+interface Account extends Omit<AccountUI, 'type'> {
+    type: AccountTypeCode;
+    // Ensure other properties used in UI are present
+    parentId?: string;
+    level: number;
+    isActive: boolean;
+    balance: number;
+    description: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+type AccountType = AccountTypeCode;
+
+// Map Supabase account to local Account type
+const mapSupabaseAccount = (acc: any): Account => ({
+    id: acc.id,
+    company_id: acc.company_id || '',
+    code: acc.code || '',
+    name: acc.name_ar || acc.name || '',
+    type: mapAccountType(acc.account_type || acc.type),
+    parentId: acc.parent_id,
+    level: acc.level || 0,
+    isActive: acc.is_active !== false,
+    balance: acc.balance || 0,
+    description: acc.description || '',
+    createdAt: acc.created_at || new Date().toISOString(),
+    updatedAt: acc.updated_at || new Date().toISOString(),
+    normal_balance: acc.normal_balance || 'debit',
+    account_type_id: acc.account_type_id || ''
+});
+
+// Map account type code to AccountType
+const mapAccountType = (type: string): AccountType => {
+    const typeMap: Record<string, AccountType> = {
+        'asset': 'asset', 'assets': 'asset', '1': 'asset',
+        'liability': 'liability', 'liabilities': 'liability', '2': 'liability',
+        'equity': 'equity', '3': 'equity',
+        'revenue': 'revenue', 'income': 'revenue', '4': 'revenue',
+        'expense': 'expense', 'expenses': 'expense', '5': 'expense'
+    };
+    const normalized = type?.toLowerCase?.() || 'asset';
+    return typeMap[normalized] || 'asset';
 };
 
 interface AccountNodeProps {
@@ -129,13 +166,28 @@ const AccountNode: React.FC<AccountNodeProps> = ({
 };
 
 const ChartOfAccounts: React.FC = () => {
-    const [accounts, setAccounts] = useState<Account[]>(createDefaultAccounts);
-    const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(['1000', '2000', '3000', '4000', '5000']));
+    const { accounts: supabaseAccounts, addAccount, updateAccount, deleteAccount, loading } = useAccountingSafe();
+
+    // Map Supabase accounts to local Account type
+    const accounts = useMemo(() =>
+        supabaseAccounts.map(mapSupabaseAccount),
+        [supabaseAccounts]
+    );
+
+    const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(['1', '2', '3', '4', '5']));
     const [searchTerm, setSearchTerm] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
+    // Auto-expand root accounts when data loads
+    useEffect(() => {
+        if (accounts.length > 0) {
+            const rootIds = accounts.filter(a => a.level === 0 || a.level === 1).map(a => a.id);
+            setExpandedIds(new Set(rootIds));
+        }
+    }, [accounts]);
+
     const rootAccounts = useMemo(() => {
-        return accounts.filter(a => !a.parentId || a.level === 0);
+        return accounts.filter(a => !a.parentId || a.level === 0 || a.level === 1);
     }, [accounts]);
 
     const filteredAccounts = useMemo(() => {
@@ -166,8 +218,10 @@ const ChartOfAccounts: React.FC = () => {
 
     const [editingAccount, setEditingAccount] = useState<Account | null>(null);
 
-    const handleDelete = (id: string) => {
-        setAccounts(prev => prev.filter(a => a.id !== id));
+    const handleDelete = async (id: string) => {
+        if (window.confirm('هل أنت متأكد من حذف هذا الحساب؟')) {
+            await deleteAccount(id);
+        }
     };
 
     const handleEdit = (account: Account) => {
@@ -175,7 +229,7 @@ const ChartOfAccounts: React.FC = () => {
         setIsAddModalOpen(true);
     };
 
-    const handleSaveAccount = (accountData: {
+    const handleSaveAccount = async (accountData: {
         code: string;
         name: string;
         type: AccountType;
@@ -184,32 +238,29 @@ const ChartOfAccounts: React.FC = () => {
     }) => {
         if (editingAccount) {
             // Edit Mode
-            setAccounts(prev => prev.map(acc =>
-                acc.id === editingAccount.id
-                    ? { ...acc, ...accountData, updatedAt: new Date().toISOString() }
-                    : acc
-            ));
+            await updateAccount(editingAccount.id, {
+                ...accountData,
+                // Map local types to DB fields if necessary, or just pass as is if service handles it
+                name: accountData.name,
+                // name_ar: accountData.name, // Service might Expect name_ar
+                type: accountData.type,
+                // account_type: accountData.type
+            });
             setEditingAccount(null);
         } else {
             // Add Mode
-            const parentAccount = accountData.parentId
-                ? accounts.find(a => a.code === accountData.parentId)
-                : null;
-
-            const account: Account = {
-                id: accountData.code,
+            // We need to map local data to what addAccount/Service expects.
+            // Assuming addAccount takes partial DB object
+            await addAccount({
                 code: accountData.code,
                 name: accountData.name,
+                name_ar: accountData.name,
                 type: accountData.type,
-                parentId: accountData.parentId,
-                level: parentAccount ? parentAccount.level + 1 : 0,
-                isActive: true,
-                balance: 0,
-                description: accountData.description,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString()
-            };
-            setAccounts(prev => [...prev, account]);
+                account_type: accountData.type,
+                parent_id: accountData.parentId || null,
+                is_active: true,
+                description: accountData.description
+            });
         }
         setIsAddModalOpen(false);
     };

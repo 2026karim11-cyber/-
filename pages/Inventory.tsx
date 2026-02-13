@@ -21,9 +21,13 @@ import InventoryAnalysisEngine from '../components/Inventory/Analytics/Inventory
 const Inventory: React.FC = () => {
   const { showNotification } = useApp();
   const {
-    inventory, warehouses, transfers, audits,
-    addProduct, updateProduct, deleteProduct, addAudit, addWarehouse, addTransfer
+    addProduct, updateProduct, deleteProduct, addAudit, addWarehouse, addTransfer,
+    // Debug info from context
+    products, loading,
+    inventory, warehouses, transfers, audits
   } = useInventory();
+
+  const { user, companyId } = useApp() as any; // Cast to access user/companyId if not in interface
 
   const handleDeleteItem = (id: string) => {
     if (window.confirm('هل أنت متأكد من حذف هذا الصنف؟')) {
@@ -127,6 +131,20 @@ const Inventory: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-20">
       <div className="flex flex-col gap-4">
+        {/* DEBUG PANEL - TEMPORARY */}
+        <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg text-xs font-mono mb-4 text-orange-900">
+          <h3 className="font-bold underline mb-2">Debug Info (معلومات التشخيص)</h3>
+          <div className="grid grid-cols-2 gap-2">
+            <div>User ID: <strong>{user?.id}</strong></div>
+            <div>Company ID: <strong>{companyId}</strong></div>
+            <div>Products Loaded: <strong>{products?.length || 0}</strong></div>
+            <div>Inventory Items: <strong>{inventory?.length || 0}</strong></div>
+            <div>Is Loading: <strong>{loading ? 'Yes' : 'No'}</strong></div>
+          </div>
+          <p className="mt-2 text-orange-700">
+            قارن "Company ID" أعلاه مع "company_id" في جملة INSERT الخاصة بك. يجب أن يتطابقا تماماً.
+          </p>
+        </div>
         {/* Tabs - scrollable on mobile */}
         <div className="overflow-x-auto -mx-3 px-3">
           <div className="flex bg-white dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800 shadow-sm w-fit min-w-full sm:min-w-0 mobile-scroll-tabs">

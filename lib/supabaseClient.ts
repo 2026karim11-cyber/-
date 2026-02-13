@@ -1,24 +1,17 @@
 /**
- * Supabase Client (Backward Compatibility)
- * 
- * هذا الملف موجود للتوافق مع الكود القديم.
- * الملف الرئيسي هو: lib/supabase.ts
+ * @deprecated ⚠️ This file is deprecated. Please use 'lib/supabase' directly.
+ * Helpers (generateUUID, etc.) have been moved to 'utils/common'.
  */
 
-// Re-export everything from the new clean client
+// Re-export core client
 export { supabase, getCurrentUserId, isAuthenticated } from './supabase';
 
-// For backward compatibility with old code that checks this
+// Deprecated constants
 export const isSupabaseConfigured = true;
-
-// Helper constants for compatibility
 export const currentStorageMode = 'supabase';
 
-// Helper functions for compatibility (used by many services)
-export const generateUUID = (): string => {
-    return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-};
+// Re-export common utils compatibility
+import { generateUUID as genUUID, getCurrentTimestamp as getTs } from '../utils/common';
+export const generateUUID = genUUID;
+export const getCurrentTimestamp = getTs;
 
-export const getCurrentTimestamp = (): string => {
-    return new Date().toISOString();
-};

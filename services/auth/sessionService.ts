@@ -3,7 +3,7 @@
  * إدارة جلسات المستخدم الحالي
  */
 
-import { supabase } from '../../lib/supabaseClient';
+import { supabase } from '../../lib/supabase';
 import { AuthUser } from '../../types/auth';
 import { mapUserToAuthUser } from './authHelpers';
 

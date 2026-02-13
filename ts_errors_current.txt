@@ -1,0 +1,64 @@
+﻿src/core/api/auditApi.ts(19,19): error TS2769: No overload matches this call.
+src/core/api/auditApi.ts(40,19): error TS2769: No overload matches this call.
+src/features/accounting/components/journals/AddJournalEntryModal.tsx(17,13): error TS2339: Property 'costCenters' does not exist on type 'UseQueryResult<any[], Error>'.
+src/features/accounting/components/overview/KeyAccountBalances.tsx(38,78): error TS18048: 'account.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasuryDashboard.tsx(23,130): error TS18048: 'a.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasuryDashboard.tsx(24,131): error TS18048: 'a.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasuryDashboard.tsx(25,107): error TS18048: 'a.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasuryDashboard.tsx(26,58): error TS18048: 'a.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasuryDashboard.tsx(35,58): error TS18048: 'acc.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasurySidebar.tsx(125,46): error TS18048: 'acc.balance' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasurySidebar.tsx(56,82): error TS18048: 'accounts' is possibly 'undefined'.
+src/features/accounting/components/treasury/TreasurySidebar.tsx(57,41): error TS18048: 'acc.balance' is possibly 'undefined'.
+src/features/ai/api.ts(2,29): error TS2307: Cannot find module '@google/genai' or its corresponding type declarations.
+src/features/ai/documentService.ts(1,29): error TS2307: Cannot find module '@google/genai' or its corresponding type declarations.
+src/features/ai/documentService.ts(80,20): error TS2339: Property 'aistudio' does not exist on type 'Window & typeof globalThis'.
+src/features/ai/documentService.ts(80,58): error TS2339: Property 'aistudio' does not exist on type 'Window & typeof globalThis'.
+src/features/customers/hooks.ts(68,58): error TS2554: Expected 1 arguments, but got 2.
+src/features/dashboard/DashboardPage.tsx(42,92): error TS2339: Property 'value' does not exist on type 'never'.
+src/features/dashboard/hooks.ts(10,23): error TS2769: No overload matches this call.
+src/features/dashboard/service.ts(24,13): error TS2769: No overload matches this call.
+src/features/inventory/components/product_form/ProductFinancials.tsx(13,11): error TS2339: Property 'taxRates' does not exist on type 'UseQueryResult<{ company_id: string; created_at: string | null; id: string; is_active: boolean | null; is_default: boolean | null; name_ar: string; name_en: string | null; rate: number; }[], Error>'.
+src/features/inventory/components/product_form/ProductFinancials.tsx(48,27): error TS7006: Parameter 'rate' implicitly has an 'any' type.
+src/features/inventory/components/ProductDetailPane.tsx(60,81): error TS2345: Argument of type 'number | null' is not assignable to parameter of type 'number'.
+src/features/inventory/components/warehouses/WarehouseDetailView.tsx(24,57): error TS18048: 'p.min_stock_level' is possibly 'undefined'.
+src/features/inventory/hooks/useProducts.ts(31,64): error TS18047: 'p.cost_price' is possibly 'null'.
+src/features/inventory/service.ts(318,13): error TS2769: No overload matches this call.
+src/features/inventory/service.ts(327,35): error TS2589: Type instantiation is excessively deep and possibly infinite.
+src/features/inventory/service.ts(328,13): error TS2769: No overload matches this call.
+src/features/parties/components/CategoryModal.tsx(34,41): error TS2345: Argument of type '(data: { name: string; }) => void' is not assignable to parameter of type 'SubmitHandler<FieldValues>'.
+src/features/pos/pages/POSPage.tsx(11,8): error TS2613: Module '"C:/Users/User/OneDrive/Desktop/zhori3/src/ui/base/ErrorBoundary"' has no default export. Did you mean to use 'import { ErrorBoundary } from "C:/Users/User/OneDrive/Desktop/zhori3/src/ui/base/ErrorBoundary"' instead?
+src/features/purchases/components/Analytics/PurchasesAnalytics.tsx(42,29): error TS2322: Type '(value: number) => [string, "╪Ñ╪¼┘à╪º┘ä┘è ╪º┘ä┘à╪┤╪¬╪▒┘è╪º╪¬"]' is not assignable to type 'Formatter<number, "╪Ñ╪¼┘à╪º┘ä┘è ╪º┘ä┘à╪┤╪¬╪▒┘è╪º╪¬"> & ((value: number, name: "╪Ñ╪¼┘à╪º┘ä┘è ╪º┘ä┘à╪┤╪¬╪▒┘è╪º╪¬", item: Payload<number, "╪Ñ╪¼┘à╪º┘ä┘è ╪º┘ä┘à╪┤╪¬╪▒┘è╪º╪¬">, index: number, payload: Payload<number, "╪Ñ╪¼┘à╪º┘ä┘è ╪º┘ä┘à╪┤╪¬╪▒┘è╪º╪¬">[]) => ReactNode | [...])'.
+src/features/purchases/components/Analytics/PurchasesAnalytics.tsx(63,29): error TS2322: Type '(value: number) => string' is not assignable to type 'Formatter<number, NameType> & ((value: number, name: NameType, item: Payload<number, NameType>, index: number, payload: Payload<number, NameType>[]) => ReactNode | [...])'.
+src/features/purchases/store.ts(97,24): error TS2345: Argument of type 'PurchaseInvoiceItem' is not assignable to parameter of type '{ id: `${string}-${string}-${string}-${string}-${string}`; productId: any; sku: any; partNumber: any; brand: any; name: any; quantity: number; costPrice: number; discount: number; tax: number; }'.
+src/features/sales/components/list/InvoiceListView.tsx(23,36): error TS2339: Property 'type' does not exist on type 'InvoiceListItem'.
+src/features/settings/components/financial/DefaultAccountsManager.tsx(61,41): error TS18048: 'acc.name_ar' is possibly 'undefined'.
+src/features/settings/services/dataService.ts(20,137): error TS2322: Type '"active"' is not assignable to type '"idle" | "success" | "failed"'.
+src/features/suppliers/hooks.ts(69,58): error TS2554: Expected 1 arguments, but got 2.
+src/features_legacy/accounting/api/journalsApi.ts(31,7): error TS2322: Type 'JournalLine[]' is not assignable to type 'Json'.
+src/features_legacy/accounting/services/accountsService.ts(1,29): error TS2307: Cannot find module '../api/accountsApi' or its corresponding type declarations.
+src/features_legacy/auth/api.ts(55,46): error TS2769: No overload matches this call.
+src/features_legacy/auth/store.ts(3,26): error TS2307: Cannot find module './types' or its corresponding type declarations.
+src/features_legacy/auth/store.ts(36,17): error TS2339: Property 'data' does not exist on type '{ company_name: string | undefined; avatar_url: string | null; company_id: string | null; created_at: string | null; department: string | null; email: string; full_name: string; ... 9 more ...; company: { ...; } | null; } | null'.
+src/features_legacy/auth/store.ts(36,32): error TS2339: Property 'error' does not exist on type '{ company_name: string | undefined; avatar_url: string | null; company_id: string | null; created_at: string | null; department: string | null; email: string; full_name: string; ... 9 more ...; company: { ...; } | null; } | null'.
+src/features_legacy/sales/api.ts(22,41): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/features_legacy/sales/api.ts(22,46): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/features_legacy/sales/api.ts(27,52): error TS2345: Argument of type '"get_next_number"' is not assignable to parameter of type '"auth_company_id" | "create_financial_bond" | "generate_zatca_qr_base64" | "get_balance_sheet" | "get_income_statement" | "get_my_company_id" | "has_permission" | "post_journal_entry"'.
+src/features_legacy/sales/api.ts(3,34): error TS2307: Cannot find module './types' or its corresponding type declarations.
+src/features_legacy/sales/api.ts(35,8): error TS2769: No overload matches this call.
+src/features_legacy/sales/api.ts(53,42): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/features_legacy/sales/hooks/useInvoices.ts(4,34): error TS2307: Cannot find module '../../feedback/store' or its corresponding type declarations.
+src/features_legacy/sales/hooks/useInvoices.ts(5,34): error TS2307: Cannot find module '../types' or its corresponding type declarations.
+src/features_legacy/sales/service.ts(28,50): error TS18047: 's.total_amount' is possibly 'null'.
+src/features_legacy/sales/service.ts(3,34): error TS2307: Cannot find module './types' or its corresponding type declarations.
+src/features_legacy/settings/api.ts(104,8): error TS2769: No overload matches this call.
+src/features_legacy/settings/api.ts(36,8): error TS2769: No overload matches this call.
+src/features_legacy/settings/api.ts(64,32): error TS2769: No overload matches this call.
+src/ui/base/PageLoader.test.tsx(10,54): error TS2339: Property 'toBeInTheDocument' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(19,45): error TS2339: Property 'toBeInTheDocument' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(20,44): error TS2339: Property 'toBeInTheDocument' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(25,56): error TS2339: Property 'toBeInTheDocument' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(30,39): error TS2339: Property 'toBeInTheDocument' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(31,39): error TS2339: Property 'toHaveClass' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(36,38): error TS2339: Property 'toBeInTheDocument' does not exist on type 'Assertion<HTMLElement>'.
+src/ui/common/StatCard.test.tsx(37,38): error TS2339: Property 'toHaveClass' does not exist on type 'Assertion<HTMLElement>'.

@@ -25,16 +25,14 @@ export const productsService = {
                 .select('*')
                 .eq('company_id', companyId)
                 .eq('is_active', true)
-                .order('name');
+                .eq('is_active', true)
+                .order('name_ar');
 
             if (error) {
                 console.error('Error fetching products from view:', error);
-                // Fallback to table if view doesn't exist yet
-                if (error.code === '42P01') {
-                    console.warn('View not found, falling back to products table');
-                    return this.getAllFallback(companyId);
-                }
-                return [];
+                // Fallback to table on ANY error (e.g. view missing 42P01, or column missing 42703)
+                console.warn('View error, falling back to products table');
+                return this.getAllFallback(companyId);
             }
 
             return data || [];
@@ -51,7 +49,8 @@ export const productsService = {
             .select('*')
             .eq('company_id', companyId)
             .eq('is_active', true)
-            .order('name');
+            .eq('is_active', true)
+            .order('name_ar');
         return data || [];
     },
 
@@ -89,9 +88,12 @@ export const productsService = {
             throw new Error('لم يتم العثور على معرف الشركة (Company ID Missing)');
         }
 
+        // Ensure 'name' is populated from 'name_ar' if missing
+        // This is crucial because some parts of the system rely on 'name'
         const payload: Insert<'products'> = {
             ...product,
-            company_id: companyId
+            company_id: companyId,
+            name: product.name || product.name_ar // Fallback to name_ar
         };
 
         console.log('📦 Sending to Supabase:', payload);
@@ -120,7 +122,15 @@ export const productsService = {
      */
     async update(id: string, updates: Update<'products'>): Promise<Product | null> {
         try {
-            const updateData = { ...updates, updated_at: new Date().toISOString() };
+            // Ensure 'name' is updated if 'name_ar' is changing
+            const updateData = {
+                ...updates,
+                updated_at: new Date().toISOString()
+            };
+
+            if (updates.name_ar && !updates.name) {
+                updateData.name = updates.name_ar;
+            }
 
             const { data, error } = await (supabase as any)
                 .from('products')
